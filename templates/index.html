@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table Challenge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Periodic Table Challenge</h1>
+            <div class="game-info">
+                <div class="score">Score: <span id="score">0</span></div>
+                <div class="progress">Question: <span id="questionNumber">1</span>/<span id="totalQuestions">30</span></div>
+            </div>
+        </header>
+
+        <main>
+            <div class="game-setup" id="gameSetup">
+                <div class="setup-section">
+                    <h3>Game Mode</h3>
+                    <div class="mode-selection">
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="periodic_table" checked>
+                            <span>Periodic Table</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="fill_blanks">
+                            <span>Fill in the Blanks</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="multiple_choice">
+                            <span>Multiple Choice</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="true_false">
+                            <span class="mode-label">True or False</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="element_combination">
+                            <span class="mode-label">Element Combination</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setup-section" id="difficultySection">
+                    <h3>Difficulty</h3>
+                    <div class="difficulty-selection">
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="easy">
+                            <span>Easy</span>
+                        </label>
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="medium" checked>
+                            <span>Medium</span>
+                        </label>
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="hard">
+                            <span>Hard</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="game-controls">
+                    <button id="startBtn" class="btn">Start Game</button>
+                </div>
+            </div>
+
+            <div class="game-controls" id="gameControls" style="display: none;">
+                <button id="backBtn" class="btn back-btn">← Back to Home</button>
+                <button id="restartBtn" class="btn restart-btn">Restart Game</button>
+            </div>
+
+            <div class="question-section" id="questionSection" style="display: none;">
+                <!-- Periodic Table Mode -->
+                <div id="periodicTableMode" class="question-mode">
+                    <div class="hint-container">
+                        <h2>Find the element with these properties:</h2>
+                        <div class="hints" id="hints"></div>
+                    </div>
+                </div>
+
+                <!-- Fill in the Blanks Mode -->
+                <div id="fillBlanksMode" class="question-mode" style="display: none;">
+                    <div class="hint-container">
+                        <h2>Fill in the blanks:</h2>
+                        <div class="fill-blanks-sentence" id="fillBlanksSentence"></div>
+                        <div class="hints" id="hints"></div>
+                        <div class="input-container">
+                            <input type="text" id="fillBlanksInput" placeholder="Enter element symbol or name" class="answer-input">
+                            <button id="submitFillBlanks" class="submit-btn">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multiple Choice Mode -->
+                <div id="multipleChoiceMode" class="question-mode" style="display: none;">
+                    <div class="hint-container">
+                        <h2>Choose the correct element:</h2>
+                        <div class="mc-question" id="mcQuestion"></div>
+                        <div class="hints" id="hints"></div>
+                        <div class="choices-container" id="choicesContainer">
+                            <!-- Choices will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- True/False Mode -->
+                <div id="trueFalseMode" class="question-mode" style="display: none;">
+                    <div class="hint-container">
+                        <h2>True or False:</h2>
+                        <div class="statement-container">
+                            <p id="trueFalseStatement" class="statement"></p>
+                            <div class="true-false-buttons">
+                                <button id="trueBtn" class="btn true-btn">True</button>
+                                <button id="falseBtn" class="btn false-btn">False</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Element Combination Mode -->
+                <div id="elementCombinationMode" class="question-mode" style="display: none;">
+                    <div class="combination-container">
+                        <h2>Element Combination Lab</h2>
+                        <p class="combination-instructions">Select two elements to combine and discover what compound they form!</p>
+                        
+                        <div class="element-selection">
+                            <div class="selection-instructions">
+                                <p>Click elements directly on the periodic table below to select them for combination!</p>
+                            </div>
+                            
+                            <div class="selected-elements">
+                                <div class="selected-element" id="selectedElement1">
+                                    <div class="selected-label">First Element:</div>
+                                    <div class="selected-value" id="element1Value">Click an element...</div>
+                                </div>
+                                
+                                <div class="combination-symbol">+</div>
+                                
+                                <div class="selected-element" id="selectedElement2">
+                                    <div class="selected-label">Second Element:</div>
+                                    <div class="selected-value" id="element2Value">Click an element...</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="combination-actions">
+                            <button id="combineBtn" class="btn combine-btn">Combine Elements</button>
+                            <button id="clearBtn" class="btn clear-btn">Clear Selection</button>
+                        </div>
+                        
+                        <div class="combination-animation" id="combinationAnimation" style="display: none;">
+                            <div class="animation-container">
+                                <div class="element-animation" id="element1Anim">
+                                    <span class="element-symbol" id="element1Symbol"></span>
+                                </div>
+                                <div class="plus-sign">+</div>
+                                <div class="element-animation" id="element2Anim">
+                                    <span class="element-symbol" id="element2Symbol"></span>
+                                </div>
+                                <div class="equals-sign">=</div>
+                                <div class="compound-result-animation" id="compoundResultAnim">
+                                    <span class="compound-formula" id="compoundFormulaAnim"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="combination-result" id="combinationResult" style="display: none;">
+                            <div class="result-header">
+                                <h3 id="compoundName"></h3>
+                                <span class="compound-formula" id="compoundFormula"></span>
+                            </div>
+                            
+                            <div class="result-content">
+                                <div class="result-section">
+                                    <h4>Definition:</h4>
+                                    <p id="compoundDefinition"></p>
+                                </div>
+                                
+                                <div class="result-section">
+                                    <h4>Origin:</h4>
+                                    <p id="compoundOrigin"></p>
+                                </div>
+                                
+                                <div class="result-section">
+                                    <h4>Fun Fact:</h4>
+                                    <p id="compoundFunFact"></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="combination-error" id="combinationError" style="display: none;">
+                            <p id="errorMessage"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="periodic-table" id="periodicTable">
+                <!-- Periodic table will be generated by JavaScript -->
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-container">
+                    <h2>Game Results!</h2>
+                    <div class="final-score">
+                        <div class="score-display">
+                            <span class="score-number" id="finalScore">0</span>
+                            <span class="score-total">/ <span id="finalTotal">30</span></span>
+                        </div>
+                        <div class="score-percentage" id="scorePercentage">0%</div>
+                    </div>
+                    
+                    <div class="results-details">
+                        <div class="correct-section">
+                            <h3>Correct Answers (<span id="correctCount">0</span>)</h3>
+                            <div class="answers-list" id="correctAnswers"></div>
+                        </div>
+                        
+                        <div class="mistakes-section">
+                            <h3>Mistakes (<span id="mistakesCount">0</span>)</h3>
+                            <div class="answers-list" id="mistakesAnswers"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="results-actions">
+                        <button id="playAgainBtn" class="btn">Play Again</button>
+                        <button id="newGameBtn" class="btn">New Game</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
